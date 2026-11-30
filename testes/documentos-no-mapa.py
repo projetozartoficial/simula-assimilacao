@@ -14,7 +14,7 @@ async def main():
     print("L13",flush=True)
     await A.evaluate("openTool('cenas')");await A.wait_for_timeout(300);await A.click("#btnCriarMapa2");await A.wait_for_timeout(800)
     print("L14",flush=True)
-    await A.click("[data-mod='1']");await A.wait_for_timeout(2500);await A.click("#meCena");await A.wait_for_timeout(3500);await A.click("#meClose");await A.wait_for_timeout(500)
+    await A.click("[data-mod='2']");await A.wait_for_timeout(2500);await A.click("#meCena");await A.wait_for_timeout(3500);await A.click("#meClose");await A.wait_for_timeout(500)
     print("L15",flush=True)
     sid=await A.evaluate("S.cenas[0].id");await A.evaluate(f"exibir('{sid}')");await A.wait_for_timeout(800);await A.evaluate(f"viewScene('{sid}')");await A.wait_for_timeout(1500)
     print("L16",flush=True)

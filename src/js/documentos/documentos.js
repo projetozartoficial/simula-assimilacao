@@ -9,14 +9,14 @@
 const DOC_MODELOS = [
   {
     id: "relatorio",
-    nome: "Relatório de missão",
-    desc: "Papel oficial com carimbo de CONFIDENCIAL.",
+    nome: "Relatório de expedição",
+    desc: "Relatório para o conselho do Refúgio, com carimbo de SÓ PARA O CONSELHO.",
     campos: [
-      ["org", "Organização", "Refúgio · Conselho de Expedições"],
-      ["numero", "Número", "Nº 0427/26"],
-      ["agente", "Responsável", ""],
-      ["data", "Data", ""],
-      ["local", "Local", ""]
+      ["org", "Refúgio", "Refúgio do Vale · Conselho"],
+      ["numero", "Número", "Expedição nº 14"],
+      ["agente", "Quem liderou", ""],
+      ["data", "Quando", "Ano 12 d.C., fim das chuvas"],
+      ["local", "Para onde", ""]
     ],
     img: true
   },
@@ -25,18 +25,18 @@ const DOC_MODELOS = [
     nome: "Carta à mão",
     desc: "Papel amarelado, letra cursiva.",
     campos: [
-      ["data", "Data / lugar", "São Paulo, 3 de março"],
+      ["data", "Data / lugar", "Refúgio da Serra, lua cheia da seca"],
       ["assinatura", "Assinatura", ""]
     ],
     img: false
   },
   {
     id: "jornal",
-    nome: "Recorte de jornal",
-    desc: "Manchete, foto e colunas.",
+    nome: "Recorte de jornal (de antes do Colapso)",
+    desc: "Jornal velho achado nas ruínas: manchete, foto e colunas. Bom para pistas sobre como tudo começou.",
     campos: [
       ["jornal", "Nome do jornal", "Diário da Cidade"],
-      ["data", "Data", "Terça-feira, 14 de outubro"],
+      ["data", "Data", "Terça-feira, 17 de março de 2020"],
       ["sub", "Subtítulo", ""],
       ["legenda", "Legenda da foto", ""]
     ],
@@ -45,55 +45,61 @@ const DOC_MODELOS = [
   {
     id: "bilhete",
     nome: "Bilhete rasgado",
-    desc: "Pedaço de papel escrito às pressas.",
+    desc: "Pedaço de papel escrito às pressas: recado deixado numa ruína, aviso preso numa porta.",
     campos: [],
     img: false
   },
   {
     id: "policial",
-    nome: "Boletim de ocorrência",
-    desc: "Ficha policial datilografada com foto.",
+    nome: "Registro da guarda",
+    desc: "Ocorrência anotada pela guarda do Refúgio, com retrato do envolvido.",
     campos: [
-      ["delegacia", "Delegacia", "Polícia Civil · 4ª Delegacia"],
-      ["numero", "Nº do B.O.", "B.O. 1182/26"],
-      ["data", "Data e hora", ""],
+      ["delegacia", "Quem registra", "Guarda do Refúgio · Portão Norte"],
+      ["numero", "Nº do registro", "Registro 112"],
+      ["data", "Quando", ""],
       ["envolvido", "Envolvido", ""],
-      ["natureza", "Natureza", "Desaparecimento"]
+      ["natureza", "O que houve", "Desaparecido nos ermos"]
     ],
     img: true
   },
   {
     id: "laudo",
-    nome: "Laudo médico",
-    desc: "Laudo de hospital ou necrópsia.",
+    nome: "Anotação da enfermaria",
+    desc: "O que a enfermaria do Refúgio anotou sobre um ferido, um doente ou um corpo.",
     campos: [
-      ["hospital", "Instituição", "Hospital Santa Clara · IML"],
+      ["hospital", "Enfermaria", "Enfermaria do Refúgio"],
       ["paciente", "Paciente", ""],
-      ["data", "Data", ""],
-      ["medico", "Médico(a)", ""],
-      ["causa", "Conclusão", ""]
+      ["data", "Quando", ""],
+      ["medico", "Quem cuidou", ""],
+      ["causa", "Conclusão", "Assimilação avançando"]
     ],
     img: true
   },
   {
     id: "diario",
-    nome: "Página de diário",
-    desc: "Folha pautada escrita à mão.",
-    campos: [["data", "Data", "12 de agosto"]],
+    nome: "Diário de campo",
+    desc: "Folha de caderno escrita à mão: anotações de viagem, de pesquisa ou de alguém que não voltou.",
+    campos: [["data", "Data", "Dia 3 da travessia"]],
     img: false
   },
   {
     id: "celular",
-    nome: "Mensagens de celular",
-    desc: "Conversa de celular. Escreva uma mensagem por linha, como 'Ana: oi'. Quem é 'Eu' fica à direita.",
+    nome: "Celular antigo",
+    desc: "Celular achado nas ruínas, com as últimas mensagens antes de a rede cair. Escreva uma mensagem por linha, como 'Ana: oi'. Quem é 'Eu' fica à direita.",
     campos: [["contato", "Nome do contato", "Desconhecido"]],
     img: false
   },
   {
     id: "amaldicoado",
-    nome: "Página amaldiçoada",
-    desc: "Papel escuro com escrita ritualística.",
-    campos: [["elemento", "Elemento (Sangue, Morte, Conhecimento, Energia, Medo)", "Sangue"]],
+    nome: "Escrito de crença",
+    desc: "Panfleto, prece ou manifesto de um grupo que vê a Assimilação como bênção, castigo ou evolução.",
+    campos: [
+      [
+        "elemento",
+        "Crença (Adoradores do Novo Deus, Apocalitas, Escolhidos, Transcendentalistas, Homo Assimilatus, Igualitários, Inconformados, Inquisidores, Matadores de Monstros, Puristas)",
+        "Adoradores do Novo Deus"
+      ]
+    ],
     img: false
   },
   {
@@ -108,15 +114,15 @@ const DOC_MODELOS = [
     nome: "Cartaz",
     desc: "Cartaz colado no poste ou no mural, com faixa no topo, foto e tirinhas de contato para destacar.",
     campos: [
-      ["topo", "Faixa do topo", "DESAPARECIDO"],
+      ["topo", "Faixa do topo", "PROCURA-SE"],
       ["contato", "Tirinhas de contato (opcional)", ""]
     ],
     img: true
   },
   {
     id: "email",
-    nome: "E-mail",
-    desc: "Tela de e-mail. O título vira o assunto.",
+    nome: "E-mail antigo",
+    desc: "E-mail de antes do Colapso, na tela de um notebook achado ou impresso. O título vira o assunto.",
     campos: [
       ["de", "De", ""],
       ["para", "Para", ""],
@@ -128,9 +134,9 @@ const DOC_MODELOS = [
   {
     id: "audio",
     nome: "Áudio",
-    desc: "Gravação para os jogadores ouvirem: recado na secretária eletrônica, áudio de celular, fita. Grave pelo microfone, suba um arquivo pequeno ou cole um link. O texto vira a transcrição.",
+    desc: "Gravação para os jogadores ouvirem: chamado no rádio de ondas curtas, fita cassete, gravador achado. Grave pelo microfone, suba um arquivo pequeno ou cole um link. O texto vira a transcrição.",
     campos: [
-      ["origem", "De onde vem", "Secretária eletrônica"],
+      ["origem", "De onde vem", "Rádio de ondas curtas"],
       ["hora", "Quando", ""]
     ],
     img: false
@@ -152,12 +158,18 @@ function docNome(d) {
 }
 const DOC_MOD = {};
 DOC_MODELOS.forEach(m => (DOC_MOD[m.id] = m));
+/* Cor de cada crença no Escrito de crença: a favor da Assimilação em verdes e roxos, contra em vermelhos e brancos. */
 const DOC_ELCOR = {
-  Sangue: "#d9531f",
-  Morte: "#9aa0a8",
-  Conhecimento: "#e0b84a",
-  Energia: "#b45cff",
-  Medo: "#e8f0ff"
+  "Adoradores do Novo Deus": "#5fe0b0",
+  Apocalitas: "#e0b84a",
+  Escolhidos: "#b45cff",
+  Transcendentalistas: "#7ad0ff",
+  "Homo Assimilatus": "#9ad06a",
+  Igualitários: "#c8c0a8",
+  Inconformados: "#9aa0a8",
+  Inquisidores: "#d9531f",
+  "Matadores de Monstros": "#ff4d3a",
+  Puristas: "#e8f0ff"
 };
 
 /* ---------- estilos de tarja ---------- */
@@ -321,16 +333,16 @@ function docHtml(d, { mestre = false } = {}) {
   const cls = `docp m-${M.id} i${d.idade || 0} ${d.queimado ? "burn" : ""}`;
   let body = "";
   if (M.id === "relatorio")
-    body = `<div class="d-head"><span>${v("org")}</span><span>${v("numero")}</span></div><h2>${tit || "Relatório de missão"}</h2>
+    body = `<div class="d-head"><span>${v("org")}</span><span>${v("numero")}</span></div><h2>${tit || "Relatório de expedição"}</h2>
     <table class="d-tab">${[
-      ["Responsável", "agente"],
-      ["Data", "data"],
-      ["Local", "local"]
+      ["Quem liderou", "agente"],
+      ["Quando", "data"],
+      ["Para onde", "local"]
     ]
       .filter(([, k]) => c[k])
       .map(([n, k]) => `<tr><th>${n}</th><td>${v(k)}</td></tr>`)
       .join("")}</table>
-    ${d.carimbo ? "" : `<div class="carimbo">CONFIDENCIAL</div>`}${img}<div class="d-txt">${txt}</div><div class="d-ass">_______________________<br>${v("agente") || "Responsável"}</div>`;
+    ${d.carimbo ? "" : `<div class="carimbo">SÓ PARA O CONSELHO</div>`}${img}<div class="d-txt">${txt}</div><div class="d-ass">_______________________<br>${v("agente") || "Quem liderou"}</div>`;
   else if (M.id === "carta")
     body = `<div class="d-data">${v("data")}</div>${tit ? `<div class="d-saud">${tit}</div>` : ""}<div class="d-txt">${txt}</div><div class="d-ass">${v("assinatura")}</div>`;
   else if (M.id === "jornal")
@@ -339,21 +351,21 @@ function docHtml(d, { mestre = false } = {}) {
   else if (M.id === "bilhete")
     body = `${tit ? `<div class="d-saud">${tit}</div>` : ""}<div class="d-txt">${txt}</div>`;
   else if (M.id === "policial")
-    body = `<div class="d-head"><span>${v("delegacia")}</span><span>${v("numero")}</span></div><h2>${tit || "Boletim de ocorrência"}</h2>
+    body = `<div class="d-head"><span>${v("delegacia")}</span><span>${v("numero")}</span></div><h2>${tit || "Registro da guarda"}</h2>
     <div class="d-grid">${img ? `<div class="d-foto">${img}</div>` : ""}<table class="d-tab">${[
-      ["Data/hora", "data"],
+      ["Quando", "data"],
       ["Envolvido", "envolvido"],
-      ["Natureza", "natureza"]
+      ["O que houve", "natureza"]
     ]
       .filter(([, k]) => c[k])
       .map(([n, k]) => `<tr><th>${n}</th><td>${v(k)}</td></tr>`)
       .join("")}</table></div>
-    <div class="d-lbl">Histórico</div><div class="d-txt">${txt}</div>`;
+    <div class="d-lbl">O que aconteceu</div><div class="d-txt">${txt}</div>`;
   else if (M.id === "laudo")
-    body = `<div class="d-head"><span>${v("hospital")}</span><span>${v("data")}</span></div><h2>${tit || "Laudo"}</h2>
+    body = `<div class="d-head"><span>${v("hospital")}</span><span>${v("data")}</span></div><h2>${tit || "Anotação da enfermaria"}</h2>
     <table class="d-tab">${[
       ["Paciente", "paciente"],
-      ["Médico(a)", "medico"]
+      ["Quem cuidou", "medico"]
     ]
       .filter(([, k]) => c[k])
       .map(([n, k]) => `<tr><th>${n}</th><td>${v(k)}</td></tr>`)
@@ -363,7 +375,7 @@ function docHtml(d, { mestre = false } = {}) {
     body = `<div class="d-data">${v("data")}</div>${tit ? `<div class="d-saud">${tit}</div>` : ""}<div class="d-txt">${txt}</div>`;
   else if (M.id === "celular") {
     const linhas = docLinhas(partes);
-    body = `<div class="ph-top"><span class="ph-av">${esc((c.contato || "?").charAt(0))}</span><b>${v("contato") || "Desconhecido"}</b><span class="ph-st">online</span></div>
+    body = `<div class="ph-top"><span class="ph-av">${esc((c.contato || "?").charAt(0))}</span><b>${v("contato") || "Desconhecido"}</b><span class="ph-st">sem sinal</span></div>
     <div class="ph-msgs">${linhas
       .map(l => {
         let resto = l;
@@ -410,7 +422,7 @@ function docHtml(d, { mestre = false } = {}) {
     ${d.audio ? `<audio controls preload="metadata" src="${esc(d.audio)}"></audio>` : `<div class="a-vazio">Grave, suba ou cole o link do áudio</div>`}</div>
     ${temTxt ? `<div class="a-trans"><span class="f-vl">Transcrição</span><div class="d-txt">${txt}</div></div>` : ""}`;
   } else if (M.id === "amaldicoado") {
-    const cor = DOC_ELCOR[c.elemento] || DOC_ELCOR.Sangue;
+    const cor = DOC_ELCOR[c.elemento] || DOC_ELCOR["Adoradores do Novo Deus"];
     body = `<div class="sig" style="--el:${cor}"></div>${tit ? `<h2 style="color:${cor}">${tit}</h2>` : ""}<div class="d-txt" style="--el:${cor}">${txt}</div><div class="sig b" style="--el:${cor}"></div>`;
   } else if (M.id === "foto") {
     const temTxt = partes.some(p => (p.t || "").trim());
@@ -703,7 +715,7 @@ async function docEditor(d0) {
      ${M.img || d.img ? `<div class="row"><button type="button" class="btn sm" id="deImg">${d.img ? (d.modelo === "foto" ? "Trocar a foto" : "Trocar imagem") : d.modelo === "foto" ? "Subir a foto" : "Pôr uma imagem"}</button>${d.img ? `<button type="button" class="btn sm ghost" id="deImgX">Tirar imagem</button>` : ""}</div>` : ""}
      <div class="sub" style="margin:0">Aparência</div>
      <div class="row" style="flex-wrap:nowrap"><label class="label" for="deI" style="white-space:nowrap;margin:0">Papel</label><select id="deI">${["Novo", "Usado", "Velho e manchado"].map((n, i) => `<option value="${i}" ${(+d.idade || 0) === i ? "selected" : ""}>${n}</option>`).join("")}</select></div>
-     <div class="row" style="flex-wrap:nowrap"><label class="label" for="deCb" style="white-space:nowrap;margin:0">Carimbo</label><input type="text" id="deCb" maxlength="30" placeholder="Ex.: CONFIDENCIAL, ARQUIVADO" value="${esc(d.carimbo || "")}"><select id="deCbC" aria-label="Cor do carimbo" style="width:auto">${Object.entries(
+     <div class="row" style="flex-wrap:nowrap"><label class="label" for="deCb" style="white-space:nowrap;margin:0">Carimbo</label><input type="text" id="deCb" maxlength="30" placeholder="Ex.: SÓ PARA O CONSELHO, QUARENTENA" value="${esc(d.carimbo || "")}"><select id="deCbC" aria-label="Cor do carimbo" style="width:auto">${Object.entries(
        CARIMBO_CORES
      )
        .map(

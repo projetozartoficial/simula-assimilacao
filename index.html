@@ -3419,7 +3419,7 @@ body.me-open {
   background: #eee;
 }
 .m-amaldicoado {
-  background: radial-gradient(ellipse at center, #2a1416, #120809 75%);
+  background: radial-gradient(ellipse at center, #1c2420, #0a0e0c 75%);
   color: #d9c3b8;
   font-family: "IM Fell English SC", serif;
   font-size: 19px;
@@ -22418,6 +22418,533 @@ function maRender(M, s) {
 </script>
 <script>
 "use strict";
+/* Criador de mapas: objetos do mundo depois do Colapso (Assimilação RPG).
+   Refúgios, barricadas, hortas, escambo, sucata, rádio, cultos e a vegetação tomando tudo.
+   Entram na categoria "Pós-Colapso", a primeira da paleta. Arte original, vista de cima. */
+const MA_OBJS_COLAPSO = [
+  {
+    id: "barricada",
+    nome: "Barricada de sucata",
+    cat: "Pós-Colapso",
+    w: 2,
+    h: 1,
+    cores: ["#5a4030", "#4a4c50"],
+    draw: (g, W, H, R, c) => {
+      // tábuas e chapas cruzadas, com pregos e arame
+      for (let i = 0; i < 7; i++) {
+        g.save();
+        g.translate(W * (0.1 + i * 0.13), H * (0.5 + (R() - 0.5) * 0.25));
+        g.rotate((R() - 0.5) * 0.9);
+        const cor = i % 3 === 1 ? maPick(["#5e6268", "#6a5a4a", "#7a3a22"], R) : maTone(c, (R() - 0.5) * 0.3);
+        maBox(g, -W * 0.09, -H * 0.36, W * 0.18, H * 0.72, 2, cor, { k: 0.2 });
+        g.restore();
+      }
+      maLine(
+        g,
+        [
+          [W * 0.04, H * 0.3],
+          [W * 0.96, H * 0.36]
+        ],
+        "#9a9a9a",
+        maLW(0.8)
+      );
+      maLine(
+        g,
+        [
+          [W * 0.04, H * 0.68],
+          [W * 0.96, H * 0.62]
+        ],
+        "#9a9a9a",
+        maLW(0.8)
+      );
+    }
+  },
+  {
+    id: "sacosareia",
+    nome: "Sacos de areia",
+    cat: "Pós-Colapso",
+    w: 2,
+    h: 1,
+    cores: ["#8a7a58", "#6a6248"],
+    draw: (g, W, H, R, c) => {
+      for (let fila = 0; fila < 2; fila++)
+        for (let i = 0; i < 4; i++) {
+          const x = W * (0.06 + i * 0.23 + (fila ? 0.11 : 0));
+          if (x > W * 0.8) continue;
+          maEll(g, x + W * 0.1, H * (0.32 + fila * 0.36), W * 0.12, H * 0.2, maTone(c, (R() - 0.5) * 0.2), {
+            k: 0.2
+          });
+        }
+    }
+  },
+  {
+    id: "torre",
+    nome: "Torre de vigia",
+    cat: "Pós-Colapso",
+    w: 2,
+    h: 2,
+    z: 2,
+    cores: ["#5a4030", "#3e2b1f"],
+    luz: { r: 3, c: "#ffb45a" },
+    draw: (g, W, H, R, c) => {
+      // quatro pés, plataforma de tábuas e um telhado de lona
+      [
+        [0.12, 0.12],
+        [0.88, 0.12],
+        [0.12, 0.88],
+        [0.88, 0.88]
+      ].forEach(([a, b]) => maCirc(g, W * a, H * b, W * 0.06, maTone(c, -0.2)));
+      maBox(g, W * 0.14, H * 0.14, W * 0.72, H * 0.72, 3, c, { k: 0.15 });
+      g.strokeStyle = maA(MA_INK, 0.45);
+      g.lineWidth = maLW(0.8);
+      for (let i = 1; i < 6; i++) {
+        g.beginPath();
+        g.moveTo(W * 0.14, H * (0.14 + i * 0.12));
+        g.lineTo(W * 0.86, H * (0.14 + i * 0.12));
+        g.stroke();
+      }
+      maBox(g, W * 0.2, H * 0.2, W * 0.4, H * 0.3, 2, "#4a5a3a", { k: 0.25 });
+      maCirc(g, W * 0.7, H * 0.7, W * 0.05, "#ffcf6a", { ink: true });
+    }
+  },
+  {
+    id: "horta",
+    nome: "Horta (canteiro)",
+    cat: "Pós-Colapso",
+    w: 2,
+    h: 1,
+    cores: ["#4a3424", "#3a2a1e"],
+    draw: (g, W, H, R, c) => {
+      maBox(g, W * 0.03, H * 0.08, W * 0.94, H * 0.84, 2, "#6a4a30", { k: 0.1 });
+      maBox(g, W * 0.07, H * 0.16, W * 0.86, H * 0.68, 1, c, { ink: false, k: 0.05 });
+      for (let i = 0; i < 6; i++)
+        for (let j = 0; j < 2; j++)
+          mLeaf(
+            g,
+            W * (0.14 + i * 0.145),
+            H * (0.33 + j * 0.34),
+            W * 0.06,
+            R,
+            maPick(["#4a7a32", "#5a8a3a", "#6a8a2a", "#8a6a2a"], R)
+          );
+    }
+  },
+  {
+    id: "galinheiro",
+    nome: "Galinheiro",
+    cat: "Pós-Colapso",
+    w: 2,
+    h: 2,
+    cores: ["#6a4a30"],
+    draw: (g, W, H, R, c) => {
+      maBox(g, W * 0.05, H * 0.05, W * 0.9, H * 0.9, 2, "#6a5a3a", { k: 0.08 });
+      maBox(g, W * 0.06, H * 0.06, W * 0.4, H * 0.4, 2, c, { k: 0.2 });
+      g.strokeStyle = maA("#c8c8c8", 0.5);
+      g.lineWidth = maLW(0.5);
+      for (let i = 1; i < 9; i++) {
+        g.beginPath();
+        g.moveTo(W * (0.05 + i * 0.1), H * 0.05);
+        g.lineTo(W * (0.05 + i * 0.1), H * 0.95);
+        g.stroke();
+      }
+      for (let i = 0; i < 5; i++) {
+        const x = W * (0.5 + R() * 0.38),
+          y = H * (0.5 + R() * 0.38);
+        maEll(g, x, y, W * 0.05, W * 0.035, maPick(["#e8e0d0", "#8a5a2a", "#2a2a2a"], R), { rot: R() * 3 });
+        maCirc(g, x + W * 0.04, y, W * 0.012, "#c8302a", { ink: false });
+      }
+    }
+  },
+  {
+    id: "coletor",
+    nome: "Coletor de água da chuva",
+    cat: "Pós-Colapso",
+    w: 1,
+    h: 1,
+    cores: ["#2a5a8a", "#2a6a4a", "#5a5e64"],
+    draw: (g, W, H, R, c) => {
+      maCirc(g, W / 2, H / 2, W * 0.4, c, { k: 0.2 });
+      maCirc(g, W / 2, H / 2, W * 0.3, maTone(c, -0.2), { k: 0.1 });
+      maCirc(g, W / 2, H / 2, W * 0.22, "#1d3a4a", { k: 0.4 });
+      maLine(
+        g,
+        [
+          [W / 2, H / 2],
+          [W * 0.95, H * 0.1]
+        ],
+        "#6a6e74",
+        maLW(2)
+      );
+    }
+  },
+  {
+    id: "carcaca",
+    nome: "Carro enferrujado",
+    cat: "Pós-Colapso",
+    w: 1,
+    h: 2,
+    cores: ["#6a3a22", "#5a4a3a", "#4a3a2e", "#3a4a3a"],
+    draw: (g, W, H, R, c) => {
+      mCar(g, W, H, c);
+      // ferrugem, vidro quebrado e mato subindo
+      maSpeck(
+        g,
+        W * 0.1,
+        H * 0.06,
+        W * 0.8,
+        H * 0.88,
+        R,
+        40,
+        ["#8a4a1a", "#5a2a12", "#a0622a"],
+        W * 0.01,
+        W * 0.04
+      );
+      maSpeck(g, W * 0.2, H * 0.2, W * 0.6, H * 0.15, R, 18, ["#cfe0e8", "#8aa0aa"], W * 0.005, W * 0.015);
+      for (let i = 0; i < 3; i++)
+        mLeaf(
+          g,
+          W * (0.15 + R() * 0.7),
+          H * (0.1 + R() * 0.8),
+          W * 0.14,
+          R,
+          maPick(["#3a5a28", "#4a6a2a"], R)
+        );
+    }
+  },
+  {
+    id: "placasolar",
+    nome: "Placa solar improvisada",
+    cat: "Pós-Colapso",
+    w: 1,
+    h: 1,
+    draw: (g, W, H, R) => {
+      g.save();
+      g.translate(W / 2, H / 2);
+      g.rotate(0.2);
+      maBox(g, -W * 0.4, -H * 0.3, W * 0.8, H * 0.6, 2, "#1d2a4a", { k: 0.25 });
+      g.strokeStyle = maA("#8aa8d8", 0.5);
+      g.lineWidth = maLW(0.6);
+      for (let i = 1; i < 4; i++) {
+        g.beginPath();
+        g.moveTo(-W * 0.4 + i * W * 0.2, -H * 0.3);
+        g.lineTo(-W * 0.4 + i * W * 0.2, H * 0.3);
+        g.stroke();
+      }
+      g.beginPath();
+      g.moveTo(-W * 0.4, 0);
+      g.lineTo(W * 0.4, 0);
+      g.stroke();
+      g.restore();
+      maLine(
+        g,
+        [
+          [W * 0.5, H * 0.8],
+          [W * 0.9, H * 0.95]
+        ],
+        "#1a1a1a",
+        maLW(1.4)
+      );
+    }
+  },
+  {
+    id: "radio",
+    nome: "Rádio de ondas curtas",
+    cat: "Pós-Colapso",
+    w: 1,
+    h: 1,
+    luz: { r: 1.2, c: "#ffcf6a" },
+    draw: (g, W, H, R) => {
+      maBox(g, W * 0.08, H * 0.15, W * 0.84, H * 0.7, 3, "#5a4030", { k: 0.15 });
+      maBox(g, W * 0.16, H * 0.25, W * 0.42, H * 0.5, 2, "#2a2c2e", { k: 0.2 });
+      for (let i = 0; i < 4; i++)
+        maLine(
+          g,
+          [
+            [W * 0.2, H * (0.33 + i * 0.1)],
+            [W * 0.54, H * (0.33 + i * 0.1)]
+          ],
+          "#4a4c4e",
+          maLW(0.7)
+        );
+      maCirc(g, W * 0.72, H * 0.38, W * 0.08, "#c8b890");
+      maCirc(g, W * 0.72, H * 0.62, W * 0.06, "#c8b890");
+      maLine(
+        g,
+        [
+          [W * 0.86, H * 0.18],
+          [W * 0.98, H * 0.02]
+        ],
+        "#9a9a9a",
+        maLW(1)
+      );
+    }
+  },
+  {
+    id: "carroca",
+    nome: "Carroça",
+    cat: "Pós-Colapso",
+    w: 1,
+    h: 2,
+    cores: ["#6a4a30", "#5a4028"],
+    draw: (g, W, H, R, c) => {
+      [0.3, 0.7].forEach(b => {
+        maBox(g, W * 0.02, H * b - H * 0.08, W * 0.12, H * 0.16, 2, "#2a1e14");
+        maBox(g, W * 0.86, H * b - H * 0.08, W * 0.12, H * 0.16, 2, "#2a1e14");
+      });
+      maBox(g, W * 0.12, H * 0.14, W * 0.76, H * 0.76, 2, c, { k: 0.15 });
+      for (let i = 0; i < 4; i++)
+        maBox(g, W * (0.18 + R() * 0.4), H * (0.2 + i * 0.16), W * 0.3, H * 0.12, 2, "#7a5a34");
+      maLine(
+        g,
+        [
+          [W * 0.35, H * 0.14],
+          [W * 0.35, H * 0.01]
+        ],
+        "#3e2b1f",
+        maLW(2)
+      );
+      maLine(
+        g,
+        [
+          [W * 0.65, H * 0.14],
+          [W * 0.65, H * 0.01]
+        ],
+        "#3e2b1f",
+        maLW(2)
+      );
+    }
+  },
+  {
+    id: "banca",
+    nome: "Banca de escambo",
+    cat: "Pós-Colapso",
+    w: 2,
+    h: 1,
+    cores: ["#8a3a2a", "#2a5a6a", "#6a6a2a", "#5a3a6a"],
+    draw: (g, W, H, R, c) => {
+      maBox(g, W * 0.04, H * 0.45, W * 0.92, H * 0.48, 2, "#6a4a30", { k: 0.12 });
+      for (let i = 0; i < 9; i++) {
+        const x = W * (0.1 + R() * 0.8),
+          y = H * (0.55 + R() * 0.3);
+        if (i % 3 === 0) maCirc(g, x, y, W * 0.03, maPick(["#c8a040", "#a03a2a", "#5a8a3a"], R));
+        else
+          maBox(
+            g,
+            x - W * 0.03,
+            y - H * 0.06,
+            W * 0.06,
+            H * 0.12,
+            1,
+            maPick(["#7a5a34", "#5a5e64", "#d8d0c0"], R)
+          );
+      }
+      // lona por cima, presa em dois paus
+      g.save();
+      g.globalAlpha = 0.88;
+      maBox(g, W * 0.02, H * 0.04, W * 0.96, H * 0.42, 2, c, { k: 0.2 });
+      g.restore();
+      for (let i = 1; i < 6; i++)
+        maLine(
+          g,
+          [
+            [W * (i * 0.16), H * 0.05],
+            [W * (i * 0.16), H * 0.45]
+          ],
+          maTone(c, -0.25),
+          maLW(0.8)
+        );
+    }
+  },
+  {
+    id: "varal",
+    nome: "Varal com roupas",
+    cat: "Pós-Colapso",
+    w: 2,
+    h: 1,
+    z: 2,
+    draw: (g, W, H, R) => {
+      maLine(
+        g,
+        [
+          [W * 0.03, H * 0.5],
+          [W * 0.97, H * 0.5]
+        ],
+        "#bab4a8",
+        maLW(0.8)
+      );
+      [0.03, 0.97].forEach(a => maCirc(g, W * a, H * 0.5, W * 0.025, "#4a3424"));
+      for (let i = 0; i < 6; i++)
+        maBox(
+          g,
+          W * (0.08 + i * 0.15),
+          H * 0.46,
+          W * 0.1,
+          H * (0.25 + R() * 0.2),
+          1,
+          maPick(["#7a2a2a", "#3a5a7a", "#c8c0a8", "#5a6a3a", "#8a6a3a"], R),
+          { k: 0.12 }
+        );
+    }
+  },
+  {
+    id: "armadilha",
+    nome: "Armadilha",
+    cat: "Pós-Colapso",
+    w: 1,
+    h: 1,
+    z: 0,
+    draw: (g, W, H, R) => {
+      maCirc(g, W / 2, H / 2, W * 0.3, "#4a4c50", { k: 0.25 });
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * 6.28;
+        maLine(
+          g,
+          [
+            [W / 2 + Math.cos(a) * W * 0.18, H / 2 + Math.sin(a) * H * 0.18],
+            [W / 2 + Math.cos(a) * W * 0.32, H / 2 + Math.sin(a) * H * 0.32]
+          ],
+          "#8a8c90",
+          maLW(1)
+        );
+      }
+      maCirc(g, W / 2, H / 2, W * 0.08, "#2a2c30");
+      maSpeck(g, W * 0.1, H * 0.1, W * 0.8, H * 0.8, R, 10, ["#5a4a2a", "#4a3a22"], W * 0.02, W * 0.05);
+    }
+  },
+  {
+    id: "totem",
+    nome: "Totem de culto",
+    cat: "Pós-Colapso",
+    w: 1,
+    h: 1,
+    cores: ["#5a4030", "#3a3a3a"],
+    draw: (g, W, H, R, c) => {
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * 6.28;
+        maCirc(g, W / 2 + Math.cos(a) * W * 0.36, H / 2 + Math.sin(a) * H * 0.36, W * 0.04, "#d8d0c0");
+      }
+      maCirc(g, W / 2, H / 2, W * 0.2, c, { k: 0.25 });
+      maCirc(g, W / 2, H / 2 - H * 0.04, W * 0.1, "#e8e0d0", { k: 0.2 });
+      maCirc(g, W / 2 - W * 0.04, H / 2 - H * 0.05, W * 0.02, "#111", { ink: false });
+      maCirc(g, W / 2 + W * 0.04, H / 2 - H * 0.05, W * 0.02, "#111", { ink: false });
+      for (let i = 0; i < 4; i++)
+        mLeaf(g, W * (0.2 + R() * 0.6), H * (0.65 + R() * 0.2), W * 0.06, R, "#5fe0b0");
+    }
+  },
+  {
+    id: "tambor",
+    nome: "Tambor com fogo",
+    cat: "Pós-Colapso",
+    w: 1,
+    h: 1,
+    luz: { r: 4, c: "#ff9a3a" },
+    draw: (g, W, H, R) => {
+      maCirc(g, W / 2, H / 2, W * 0.32, "#5a4a42", { k: 0.25 });
+      maSpeck(g, W * 0.2, H * 0.2, W * 0.6, H * 0.6, R, 14, ["#8a4a1a", "#6a3a1a"], W * 0.01, W * 0.03);
+      maCirc(g, W / 2, H / 2, W * 0.24, "#2a1a12", { k: 0.2 });
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle = maPick(["#ff7a2a", "#ffcf5a", "#e04a1a"], R);
+        g.beginPath();
+        g.ellipse(
+          W / 2 + (R() - 0.5) * W * 0.2,
+          H / 2 + (R() - 0.5) * H * 0.2,
+          W * 0.07,
+          W * 0.045,
+          R() * 3,
+          0,
+          6.3
+        );
+        g.fill();
+      }
+    }
+  },
+  {
+    id: "bomba",
+    nome: "Bomba de combustível (vazia)",
+    cat: "Pós-Colapso",
+    w: 1,
+    h: 1,
+    cores: ["#a83a2a", "#d8c040", "#2a6a3a"],
+    draw: (g, W, H, R, c) => {
+      maBox(g, W * 0.22, H * 0.1, W * 0.56, H * 0.8, 3, c, { k: 0.2 });
+      maBox(g, W * 0.3, H * 0.2, W * 0.4, H * 0.2, 2, "#2a2c2e");
+      maSpeck(g, W * 0.22, H * 0.1, W * 0.56, H * 0.8, R, 16, ["#6a3a1a", "#4a2a12"], W * 0.01, W * 0.03);
+      maLine(
+        g,
+        [
+          [W * 0.78, H * 0.5],
+          [W * 0.95, H * 0.7],
+          [W * 0.85, H * 0.95]
+        ],
+        "#1a1a1a",
+        maLW(1.6)
+      );
+    }
+  },
+  {
+    id: "trepadeira",
+    nome: "Mato e trepadeiras (tomando o lugar)",
+    cat: "Pós-Colapso",
+    w: 1,
+    h: 1,
+    z: 0,
+    cores: ["#3a5a28", "#2c4523", "#4a5a20"],
+    draw: (g, W, H, R, c) => {
+      for (let i = 0; i < 4; i++) {
+        let x = W * R(),
+          y = H * R();
+        const pts = [[x, y]];
+        for (let k = 0; k < 5; k++) {
+          x += (R() - 0.5) * W * 0.4;
+          y += (R() - 0.5) * H * 0.4;
+          pts.push([x, y]);
+        }
+        maLine(g, pts, maTone(c, -0.25), maLW(1.2));
+      }
+      for (let i = 0; i < 5; i++)
+        mLeaf(
+          g,
+          W * (0.15 + R() * 0.7),
+          H * (0.15 + R() * 0.7),
+          W * (0.1 + R() * 0.1),
+          R,
+          maTone(c, (R() - 0.5) * 0.3)
+        );
+    }
+  },
+  {
+    id: "flora",
+    nome: "Flora assimilada (brilha)",
+    cat: "Pós-Colapso",
+    w: 1,
+    h: 1,
+    luz: { r: 1.6, c: "#5fe0b0" },
+    cores: ["#2a8a6a", "#6a4aa0", "#a04a6a"],
+    draw: (g, W, H, R, c) => {
+      mLeaf(g, W / 2, H / 2, W * 0.38, R, maTone(c, -0.3));
+      for (let i = 0; i < 7; i++) {
+        const x = W * (0.2 + R() * 0.6),
+          y = H * (0.2 + R() * 0.6);
+        g.save();
+        g.shadowColor = "#9affd8";
+        g.shadowBlur = W * 0.15;
+        maCirc(g, x, y, W * (0.03 + R() * 0.04), maPick(["#9affd8", "#e0b0ff", "#ffe08a"], R), {
+          ink: false
+        });
+        g.restore();
+      }
+    }
+  }
+];
+MA_OBJS_COLAPSO.forEach(o => {
+  o.z = o.z ?? 1;
+  MA_OBJS.push(o);
+  MA_OBJ[o.id] = o;
+});
+MA_CATS.unshift("Pós-Colapso");
+</script>
+<script>
+"use strict";
 /* Criador de mapas: o editor (ferramentas, desfazer, virar cena). */
 /* =====================================================================
    CRIADOR DE MAPAS — EDITOR
@@ -23942,6 +24469,296 @@ async function escolherModelo() {
       g.drawImage(p, (c.width - p.width * k) / 2, (c.height - p.height * k) / 2, p.width * k, p.height * k);
     });
   }, 40);
+}
+</script>
+<script>
+"use strict";
+/* Criador de mapas: o mundo depois do Colapso.
+   - mbRuina(M): pega um mapa pronto "de antes" e mostra como ele está anos depois do Colapso:
+     sem energia elétrica, carros virando sucata, mato rompendo o asfalto e entrando pelas janelas.
+   - mapas novos: Refúgio na fazenda, Feira de escambo e Estrada abandonada.
+   Fica antes de mapa/modelos.js, que monta a lista MA_MODELOS. */
+
+// luzes elétricas que não existem mais (somem; às vezes alguém deixou uma lanterna ou velas no lugar)
+const RU_LUZ_ELETRICA = [
+  "luzteto",
+  "luzbranca",
+  "luzgrande",
+  "lampada",
+  "luzverm",
+  "luzroxa",
+  "luzverde",
+  "luzazul"
+];
+// objetos que acendiam com energia: continuam ali, mas apagados
+const RU_APAGADOS = [
+  "poste",
+  "vending",
+  "servidor",
+  "fliperama",
+  "jukebox",
+  "monitor",
+  "neon",
+  "lustre",
+  "gerador"
+];
+const RU_CARROS = ["carro", "viatura", "van"];
+
+function mbRuina(M, { mato = 1, seed = 7 } = {}) {
+  const R = maRng(seed + M.w * 31 + M.h * 17);
+  // 1. objetos: carros viram sucata, luz elétrica some, aparelhos ficam apagados
+  const objs = [];
+  for (const o of M.objs) {
+    if (RU_CARROS.includes(o.t)) objs.push({ ...o, t: "carcaca", v: Math.floor(R() * 4) });
+    else if (RU_LUZ_ELETRICA.includes(o.t)) {
+      if (R() < 0.3) objs.push({ ...o, t: R() < 0.5 ? "lanterna" : "velas", lr: 0.8, v: 0 });
+    } else if (RU_APAGADOS.includes(o.t)) objs.push({ ...o, lr: 0.01 });
+    else objs.push(o);
+  }
+  M.objs = objs;
+  // 2. onde já tem objeto (para o mato não cair em cima dos móveis)
+  const ocup = new Set();
+  for (const o of M.objs) {
+    const T = MA_OBJ[o.t];
+    if (!T || T.z === 0) continue;
+    const w = T.w * (o.e || 1),
+      h = T.h * (o.e || 1);
+    for (let y = Math.floor(o.y - h / 2); y <= Math.floor(o.y + h / 2 - 0.01); y++)
+      for (let x = Math.floor(o.x - w / 2); x <= Math.floor(o.x + w / 2 - 0.01); x++) ocup.add(x + "," + y);
+  }
+  // 3. mato rompendo o asfalto e a calçada; dentro, sujeira, folhas e trepadeiras
+  let n = M.nx || 1;
+  const por = (t, x, y, o = {}) =>
+    M.objs.push({ id: "o" + n++, t, x, y, r: o.r || 0, v: o.v || 0, e: o.e || 1, seed: n * 7 + 3, n, ...o });
+  const pavimento = "AseLK";
+  for (let y = 0; y < M.h; y++)
+    for (let x = 0; x < M.w; x++) {
+      const i = y * M.w + x;
+      const k = M.chao[i];
+      const P = MA_PISO[k];
+      if (!P || k === ".") continue;
+      const livre = !ocup.has(x + "," + y);
+      if (P.cat === "Exterior") {
+        // no asfalto e na calçada o mato nasce nas rachaduras (objetos no chão, sem trocar o piso:
+        // trocar casa por casa deixaria o chão quadriculado)
+        const p = pavimento.includes(k) ? 0.12 : 0.07;
+        if (livre && R() < p * mato) {
+          const t = maPick(["trepadeira", "trepadeira", "juncos", "arbusto"], R);
+          por(t, x + 0.5, y + 0.5, { v: Math.floor(R() * 3), r: Math.floor(R() * 4) * 90 });
+        } else if (livre && R() < 0.002 * mato) por("flora", x + 0.5, y + 0.5, { v: Math.floor(R() * 3) });
+      } else if (P.cat === "Interior" && livre) {
+        const r = R();
+        if (r < 0.02 * mato)
+          por("trepadeira", x + 0.5, y + 0.5, { v: Math.floor(R() * 3), r: Math.floor(R() * 4) * 90 });
+        else if (r < 0.035 * mato)
+          por(R() < 0.5 ? "folhas" : "lixo", x + 0.5, y + 0.5, { r: Math.floor(R() * 4) * 90 });
+      }
+    }
+  M.nx = n + 1;
+  if (!M.amb || M.amb === "dia") M.amb = "sombrio";
+  return M;
+}
+
+/* Refúgio na fazenda: paliçada com portão, torres de vigia, casa comunal, enfermaria, oficina,
+   dormitório, hortas, galinheiro, poço e coletores de chuva; lá fora, a plantação e a estrada. */
+function mbRefugioFazenda() {
+  const B = mbNovo(44, 32, "G");
+  // terreno: grama seca, estrada de terra até o portão
+  B.fill(20, 26, 23, 31, "T");
+  // paliçada
+  B.fill(5, 3, 38, 25, "T");
+  B.wall("h", 5, 3, 34, "madeira");
+  B.wall("h", 5, 26, 34, "madeira");
+  B.wall("v", 5, 3, 23, "madeira");
+  B.wall("v", 39, 3, 23, "madeira");
+  B.door("h", 21, 26, "portao");
+  B.door("h", 22, 26, "portao");
+  B.obj("torre", 7, 5);
+  B.obj("torre", 37, 5);
+  B.obj("torre", 7, 24);
+  B.obj("torre", 37, 24);
+  B.obj("sacosareia", 19, 24.5);
+  B.obj("sacosareia", 25, 24.5);
+  // casa comunal (refeitório e conselho)
+  B.room(9, 5, 20, 11, "m", "madeira");
+  B.door("h", 14, 12, "portad");
+  B.door("h", 15, 12, "portad");
+  B.door("h", 12, 5, "janela");
+  B.door("h", 17, 5, "janela");
+  B.obj("mesaj", 12, 8, { v: 0 });
+  B.obj("mesaj", 17, 8, { v: 0 });
+  B.obj("lareira", 14.5, 5.5);
+  B.obj("radio", 19.5, 10.5);
+  B.obj("velas", 12, 8, { lr: 0.9 });
+  B.obj("velas", 17, 8, { lr: 0.9 });
+  B.obj("caixotes", 10, 10);
+  // enfermaria
+  B.room(23, 5, 29, 10, "B", "madeira");
+  B.door("h", 26, 11, "porta");
+  B.obj("leito", 24.5, 6.5);
+  B.obj("leito", 27.5, 6.5);
+  B.obj("bancadal", 26, 9.6, { v: 0 });
+  B.obj("velas", 26, 8, { lr: 0.7 });
+  // dormitório
+  B.room(31, 5, 37, 12, "m", "madeira");
+  B.door("v", 31, 9, "porta");
+  B.obj("camah", 33, 6.6);
+  B.obj("camah", 35.5, 6.6);
+  B.obj("camah", 33, 10.6);
+  B.obj("camah", 35.5, 10.6);
+  B.obj("lanterna", 34.3, 8.6, { lr: 0.6 });
+  // oficina e arsenal
+  B.room(28, 15, 37, 21, "c", "madeira");
+  B.door("v", 28, 18, "portam");
+  B.obj("gerador", 30, 16.5);
+  B.obj("placasolar", 36, 16);
+  B.obj("bancadaa", 33.5, 20.5);
+  B.obj("armas", 36.5, 19);
+  B.obj("barril", 29.5, 20.5, { v: 0 });
+  B.obj("caixote", 30.6, 20.5);
+  B.obj("lanterna", 32, 18, { lr: 0.8 });
+  // pátio: fogueira, poço, coletores, varal
+  B.obj("fogueira", 21.5, 16.5);
+  B.obj("banco", 19.5, 16.5, { r: 90 });
+  B.obj("banco", 23.5, 16.5, { r: 90 });
+  B.obj("poco", 13, 15);
+  B.obj("coletor", 21, 11.8);
+  B.obj("coletor", 30, 11.8);
+  B.obj("varal", 25, 14);
+  // hortas e galinheiro
+  [17, 19, 21].forEach(y => [10, 13, 16].forEach(x => B.obj("horta", x, y + 0.5, { v: (x + y) % 2 })));
+  B.obj("galinheiro", 9, 23);
+  B.obj("espantalho", 19, 20);
+  // lá fora: plantação, árvores, carroça na estrada e uma carcaça de carro
+  B.obj("plantacao", 2.5, 29);
+  B.obj("plantacao", 41.5, 29);
+  B.obj("plantacao", 41.5, 14);
+  B.obj("arvore", 2, 4);
+  B.obj("arvore", 42, 4, { v: 1 });
+  B.obj("arvoreg", 2, 15);
+  B.obj("carroca", 23.5, 29);
+  B.obj("carcaca", 30, 29.5, { r: 70, v: 1 });
+  B.obj("trepadeira", 30, 29.5);
+  B.obj("armadilha", 12, 28);
+  B.obj("flora", 3.5, 21.5, { v: 0 });
+  B.txt("Casa comunal", 14.5, 6.4, { tam: 0.34 });
+  B.txt("Enfermaria", 26, 8.2, { tam: 0.3 });
+  B.txt("Dormitório", 34.3, 9.2, { tam: 0.3 });
+  B.txt("Oficina", 32.5, 17.6, { tam: 0.3 });
+  B.txt("Hortas", 13, 22.4, { tam: 0.3 });
+  const M = B.done();
+  M.amb = "noite";
+  return M;
+}
+
+/* Feira de escambo: praça de terra entre ruínas, com bancas, carroças, guardas e fogo nos tambores. */
+function mbFeira() {
+  const B = mbNovo(36, 26, "K");
+  B.fill(4, 4, 31, 21, "T");
+  // ruínas de prédios nas pontas (paredes de concreto pela metade)
+  B.fill(0, 0, 9, 3, "c");
+  B.wall("h", 0, 4, 7, "concreto");
+  B.wall("v", 10, 0, 2, "concreto");
+  B.door("h", 3, 4, "janelaq");
+  B.fill(26, 22, 35, 25, "c");
+  B.wall("h", 28, 22, 8, "concreto");
+  B.wall("v", 26, 23, 3, "concreto");
+  B.obj("escombros", 8, 2);
+  B.obj("escombros", 30, 24);
+  // bancas em volta da praça
+  [
+    [7, 7],
+    [12, 7],
+    [17, 7],
+    [24, 7],
+    [29, 7],
+    [7, 18],
+    [12, 18],
+    [24, 18],
+    [29, 18]
+  ].forEach(([x, y], i) => B.obj("banca", x, y, { v: i % 4, r: y > 10 ? 180 : 0 }));
+  B.obj("carroca", 4.5, 12, { r: 90 });
+  B.obj("carroca", 31.5, 13, { r: -90, v: 1 });
+  B.obj("caixotes", 19, 17);
+  B.obj("barril", 21.5, 17.5, { v: 0 });
+  // centro: fogueira e o mural de recados
+  B.obj("fogueira", 18, 12.5);
+  B.obj("tambor", 10, 12.5);
+  B.obj("tambor", 26, 12.5);
+  B.obj("quadrop", 18, 4.6);
+  B.obj("totem", 33, 4);
+  // entrada vigiada
+  B.obj("barricada", 2, 21);
+  B.obj("barricada", 2, 23);
+  B.obj("sacosareia", 6, 23.5);
+  B.obj("trepadeira", 0.5, 8.5);
+  B.obj("trepadeira", 35.5, 15.5);
+  B.obj("arvore", 34, 20);
+  B.obj("morta", 1.5, 15.5);
+  B.txt("Feira", 18, 10.4);
+  const M = B.done();
+  M.amb = "sombrio";
+  return M;
+}
+
+/* Estrada abandonada: rodovia rachada tomada pelo mato, carros parados, um ônibus atravessado,
+   o posto de gasolina saqueado e uma barricada de saqueadores fechando a pista. */
+function mbEstrada() {
+  const B = mbNovo(44, 24, "F");
+  B.fill(0, 9, 43, 14, "A");
+  for (let x = 1; x < 43; x += 3) B.obj("listra", x + 1, 12, { v: 0 });
+  // posto de gasolina e loja de conveniência
+  B.fill(4, 2, 19, 8, "c");
+  B.room(4, 2, 10, 6, "B", "concreto");
+  B.door("h", 7, 7, "portaq");
+  B.door("h", 5, 7, "janelaq");
+  B.obj("gondola", 7, 3.6, { v: 0 });
+  B.obj("caixareg", 9, 5.6);
+  B.obj("prateleira", 6, 5.6, { v: 0 });
+  B.obj("vidros", 5.5, 6.5);
+  B.obj("lixo", 8.5, 4.5);
+  B.obj("bomba", 13.5, 4.5);
+  B.obj("bomba", 16.5, 4.5, { v: 1 });
+  B.obj("bomba", 13.5, 7, { v: 2 });
+  B.obj("placa", 19, 1.5);
+  // pista: carcaças e o ônibus atravessado
+  B.obj("carcaca", 6, 10.5, { r: 95 });
+  B.obj("carcaca", 14, 13, { r: 80, v: 2 });
+  B.obj("carcaca", 33, 10.5, { r: 100, v: 3 });
+  B.obj("onibus", 24, 11.5, { r: 75 });
+  B.obj("trepadeira", 24, 11);
+  B.obj("trepadeira", 25, 12);
+  // barricada de saqueadores e o acampamento deles
+  B.obj("barricada", 38, 10);
+  B.obj("barricada", 38, 12);
+  B.obj("barricada", 38, 14);
+  B.obj("sacosareia", 41, 8);
+  B.obj("fogueira", 40.5, 18.5);
+  B.obj("barraca", 38.5, 20.5);
+  B.obj("barraca", 42, 20.5, { r: 90 });
+  B.obj("caixotes", 42, 17);
+  B.obj("ossos", 36, 17.5);
+  B.obj("armadilha", 31, 16.5);
+  // mata dos dois lados
+  [
+    [2, 18],
+    [6, 21],
+    [11, 17],
+    [15, 21],
+    [21, 19],
+    [27, 21],
+    [30, 3],
+    [35, 4],
+    [40, 3],
+    [25, 3]
+  ].forEach(([x, y], i) => B.obj(i % 3 ? "arvore" : "arvoreg", x, y, { v: i % 2 }));
+  B.obj("flora", 18.5, 17.5, { v: 1 });
+  B.obj("flora", 29.5, 6.5, { v: 0 });
+  B.obj("tronco", 9, 16);
+  B.txt("Posto", 13, 2.6, { tam: 0.36 });
+  const M = mbRuina(B.done(), { mato: 0.6, seed: 3 });
+  M.amb = "noite";
+  return M;
 }
 </script>
 <script>
@@ -26040,74 +26857,119 @@ function mbOutroLado() {
   return M;
 }
 
+/* Os mapas "de antes" passam por mbRuina (mapa/modelos-colapso.js): anos depois do Colapso,
+   sem energia, com sucata e mato tomando tudo. */
 const MA_MODELOS = [
   { nome: "Em branco", desc: "Comece do zero, no tamanho que quiser.", vazio: true },
+  {
+    nome: "Refúgio na fazenda",
+    desc: "Paliçada com portão e quatro torres de vigia: casa comunal com rádio, enfermaria, dormitório, oficina com gerador, hortas, galinheiro, poço e coletores de chuva.",
+    fn: mbRefugioFazenda
+  },
   {
     nome: "Refúgio fortificado",
     desc: "Biblioteca com uma escada escondida até o Refúgio: laboratório, reunião, escritório, estufa, refeitório, bar, enfermaria, dormitórios, arsenal, quarentena e treino.",
     fn: mbBase
   },
   {
-    nome: "Refúgio 2 (bunker)",
+    nome: "Refúgio no bunker",
     desc: "Galpão de cargas num aeroporto com elevador para um bunker enorme: comando, reunião, arsenal, laboratório, enfermaria, estufa, quarentena, interrogatório, treino e alojamento.",
     fn: mbBunker
   },
-  { nome: "Casa abandonada", desc: "Casa de madeira com janelas quebradas, à noite.", fn: mbCasa },
-  { nome: "Rua à noite", desc: "Rua com prédios, carros, viatura e uma praça.", fn: mbRua },
-  { nome: "Floresta", desc: "Mata fechada com trilha, acampamento e lago.", fn: mbFloresta },
-  { nome: "Galpão", desc: "Galpão industrial com contêineres e um escritório.", fn: mbGalpao },
-  { nome: "Esgoto", desc: "Túnel com canal de água, pontes de grade e algo vivendo lá.", fn: mbEsgoto },
+  {
+    nome: "Feira de escambo",
+    desc: "Praça de terra entre ruínas, com bancas de troca, carroças, tambores com fogo, mural de recados e a entrada vigiada.",
+    fn: mbFeira
+  },
+  {
+    nome: "Estrada abandonada",
+    desc: "Rodovia rachada tomada pelo mato, carros enferrujados, um ônibus atravessado, o posto saqueado e uma barricada de saqueadores.",
+    fn: mbEstrada
+  },
+  {
+    nome: "Casa abandonada",
+    desc: "Casa de madeira com janelas quebradas, à noite.",
+    fn: () => mbRuina(mbCasa())
+  },
+  {
+    nome: "Rua em ruínas",
+    desc: "Rua de prédios com carros enferrujados, ponto de ônibus e a praça tomada pelo mato.",
+    fn: () => mbRuina(mbRua())
+  },
+  {
+    nome: "Floresta",
+    desc: "Mata fechada com trilha, acampamento e lago.",
+    fn: () => mbRuina(mbFloresta(), { mato: 0.4 })
+  },
+  {
+    nome: "Galpão saqueado",
+    desc: "Galpão industrial com contêineres e um escritório.",
+    fn: () => mbRuina(mbGalpao())
+  },
+  {
+    nome: "Esgoto",
+    desc: "Túnel com canal de água, pontes de grade e algo vivendo lá.",
+    fn: () => mbRuina(mbEsgoto(), { mato: 0.5 })
+  },
   {
     nome: "Cemitério à noite",
     desc: "Cemitério cercado com quadras de túmulos, cruzes, mausoléu e a casa do coveiro.",
-    fn: mbCemiterio
+    fn: () => mbRuina(mbCemiterio())
   },
   {
-    nome: "Paróquia",
-    desc: "Igreja com bancos, altar e vitrais, sacristia e o salão do grupo de luto.",
-    fn: mbIgreja
+    nome: "Templo (antiga paróquia)",
+    desc: "Igreja com bancos, altar e vitrais, sacristia e salão: bom lugar para um culto que vê a Assimilação como bênção.",
+    fn: () => mbRuina(mbIgreja(), { mato: 0.6 })
   },
   {
-    nome: "Mercado",
-    desc: "Mercado de bairro com gôndolas, caixas, freezers, depósito e estacionamento.",
-    fn: mbMercado
+    nome: "Mercado saqueado",
+    desc: "Mercado de bairro com gôndolas vazias, caixas, freezers, depósito e estacionamento.",
+    fn: () => mbRuina(mbMercado())
   },
   {
-    nome: "Estação de metrô",
-    desc: "Duas plataformas, trilhos, vagões parados, catracas e bilheteria.",
-    fn: mbMetro
+    nome: "Estação de metrô abandonada",
+    desc: "Duas plataformas, trilhos, vagões parados, catracas e bilheteria, no escuro.",
+    fn: () => mbRuina(mbMetro(), { mato: 0.5 })
   },
   {
-    nome: "Escola",
+    nome: "Escola abandonada",
     desc: "Três salas de aula, corredor com armários, secretaria, banheiros, biblioteca e pátio.",
-    fn: mbEscola
+    fn: () => mbRuina(mbEscola())
   },
-  { nome: "Fazenda", desc: "Casa de fazenda, celeiro com trator, curral, plantação e poço.", fn: mbFazenda },
-  { nome: "Porto", desc: "Cais, píer, barcos, galpão de pesca e uma praia ao lado.", fn: mbPorto },
+  {
+    nome: "Fazenda abandonada",
+    desc: "Casa de fazenda, celeiro com trator, curral, plantação e poço.",
+    fn: () => mbRuina(mbFazenda())
+  },
+  {
+    nome: "Porto",
+    desc: "Cais, píer, barcos, galpão de pesca e uma praia ao lado.",
+    fn: () => mbRuina(mbPorto())
+  },
   {
     nome: "Prédio de apartamentos",
-    desc: "Um andar com hall, escadas, elevadores e oito apartamentos (um arrombado).",
-    fn: mbPredio
+    desc: "Um andar com hall, escadas, elevadores parados e oito apartamentos (um arrombado).",
+    fn: () => mbRuina(mbPredio())
   },
   {
-    nome: "Hospital",
-    desc: "Recepção, quartos, centro cirúrgico, UTI, necrotério, farmácia, depósito e capela.",
-    fn: mbHospital
+    nome: "Hospital abandonado",
+    desc: "Recepção, quartos, centro cirúrgico, UTI, necrotério, farmácia, depósito e capela: remédios valem ouro.",
+    fn: () => mbRuina(mbHospital())
   },
   {
-    nome: "Delegacia",
+    nome: "Delegacia abandonada",
     desc: "Recepção, celas, interrogatório, sala de investigação, gabinete, copa, e evidências e arsenal trancados.",
-    fn: mbDelegacia
+    fn: () => mbRuina(mbDelegacia())
   },
   {
     nome: "Mansão antiga",
     desc: "Hall com escadaria, salão, jantar, cozinha, biblioteca, quartos (um trancado), porão trancado e jardim.",
-    fn: mbMansao
+    fn: () => mbRuina(mbMansao())
   },
   {
     nome: "Motel de estrada",
-    desc: "Letreiro neon, recepção, oito quartos (um revirado, um com a cena do crime, um trancado), lavanderia e piscina vazia.",
-    fn: mbMotel
+    desc: "Letreiro apagado, recepção, oito quartos (um revirado, um com marcas de luta, um trancado), lavanderia e piscina vazia.",
+    fn: () => mbRuina(mbMotel())
   },
   {
     nome: "Zona assimilada",
@@ -26133,14 +26995,14 @@ const MA_MODELOS = [
 const DOC_MODELOS = [
   {
     id: "relatorio",
-    nome: "Relatório de missão",
-    desc: "Papel oficial com carimbo de CONFIDENCIAL.",
+    nome: "Relatório de expedição",
+    desc: "Relatório para o conselho do Refúgio, com carimbo de SÓ PARA O CONSELHO.",
     campos: [
-      ["org", "Organização", "Refúgio · Conselho de Expedições"],
-      ["numero", "Número", "Nº 0427/26"],
-      ["agente", "Responsável", ""],
-      ["data", "Data", ""],
-      ["local", "Local", ""]
+      ["org", "Refúgio", "Refúgio do Vale · Conselho"],
+      ["numero", "Número", "Expedição nº 14"],
+      ["agente", "Quem liderou", ""],
+      ["data", "Quando", "Ano 12 d.C., fim das chuvas"],
+      ["local", "Para onde", ""]
     ],
     img: true
   },
@@ -26149,18 +27011,18 @@ const DOC_MODELOS = [
     nome: "Carta à mão",
     desc: "Papel amarelado, letra cursiva.",
     campos: [
-      ["data", "Data / lugar", "São Paulo, 3 de março"],
+      ["data", "Data / lugar", "Refúgio da Serra, lua cheia da seca"],
       ["assinatura", "Assinatura", ""]
     ],
     img: false
   },
   {
     id: "jornal",
-    nome: "Recorte de jornal",
-    desc: "Manchete, foto e colunas.",
+    nome: "Recorte de jornal (de antes do Colapso)",
+    desc: "Jornal velho achado nas ruínas: manchete, foto e colunas. Bom para pistas sobre como tudo começou.",
     campos: [
       ["jornal", "Nome do jornal", "Diário da Cidade"],
-      ["data", "Data", "Terça-feira, 14 de outubro"],
+      ["data", "Data", "Terça-feira, 17 de março de 2020"],
       ["sub", "Subtítulo", ""],
       ["legenda", "Legenda da foto", ""]
     ],
@@ -26169,55 +27031,61 @@ const DOC_MODELOS = [
   {
     id: "bilhete",
     nome: "Bilhete rasgado",
-    desc: "Pedaço de papel escrito às pressas.",
+    desc: "Pedaço de papel escrito às pressas: recado deixado numa ruína, aviso preso numa porta.",
     campos: [],
     img: false
   },
   {
     id: "policial",
-    nome: "Boletim de ocorrência",
-    desc: "Ficha policial datilografada com foto.",
+    nome: "Registro da guarda",
+    desc: "Ocorrência anotada pela guarda do Refúgio, com retrato do envolvido.",
     campos: [
-      ["delegacia", "Delegacia", "Polícia Civil · 4ª Delegacia"],
-      ["numero", "Nº do B.O.", "B.O. 1182/26"],
-      ["data", "Data e hora", ""],
+      ["delegacia", "Quem registra", "Guarda do Refúgio · Portão Norte"],
+      ["numero", "Nº do registro", "Registro 112"],
+      ["data", "Quando", ""],
       ["envolvido", "Envolvido", ""],
-      ["natureza", "Natureza", "Desaparecimento"]
+      ["natureza", "O que houve", "Desaparecido nos ermos"]
     ],
     img: true
   },
   {
     id: "laudo",
-    nome: "Laudo médico",
-    desc: "Laudo de hospital ou necrópsia.",
+    nome: "Anotação da enfermaria",
+    desc: "O que a enfermaria do Refúgio anotou sobre um ferido, um doente ou um corpo.",
     campos: [
-      ["hospital", "Instituição", "Hospital Santa Clara · IML"],
+      ["hospital", "Enfermaria", "Enfermaria do Refúgio"],
       ["paciente", "Paciente", ""],
-      ["data", "Data", ""],
-      ["medico", "Médico(a)", ""],
-      ["causa", "Conclusão", ""]
+      ["data", "Quando", ""],
+      ["medico", "Quem cuidou", ""],
+      ["causa", "Conclusão", "Assimilação avançando"]
     ],
     img: true
   },
   {
     id: "diario",
-    nome: "Página de diário",
-    desc: "Folha pautada escrita à mão.",
-    campos: [["data", "Data", "12 de agosto"]],
+    nome: "Diário de campo",
+    desc: "Folha de caderno escrita à mão: anotações de viagem, de pesquisa ou de alguém que não voltou.",
+    campos: [["data", "Data", "Dia 3 da travessia"]],
     img: false
   },
   {
     id: "celular",
-    nome: "Mensagens de celular",
-    desc: "Conversa de celular. Escreva uma mensagem por linha, como 'Ana: oi'. Quem é 'Eu' fica à direita.",
+    nome: "Celular antigo",
+    desc: "Celular achado nas ruínas, com as últimas mensagens antes de a rede cair. Escreva uma mensagem por linha, como 'Ana: oi'. Quem é 'Eu' fica à direita.",
     campos: [["contato", "Nome do contato", "Desconhecido"]],
     img: false
   },
   {
     id: "amaldicoado",
-    nome: "Página amaldiçoada",
-    desc: "Papel escuro com escrita ritualística.",
-    campos: [["elemento", "Elemento (Sangue, Morte, Conhecimento, Energia, Medo)", "Sangue"]],
+    nome: "Escrito de crença",
+    desc: "Panfleto, prece ou manifesto de um grupo que vê a Assimilação como bênção, castigo ou evolução.",
+    campos: [
+      [
+        "elemento",
+        "Crença (Adoradores do Novo Deus, Apocalitas, Escolhidos, Transcendentalistas, Homo Assimilatus, Igualitários, Inconformados, Inquisidores, Matadores de Monstros, Puristas)",
+        "Adoradores do Novo Deus"
+      ]
+    ],
     img: false
   },
   {
@@ -26232,15 +27100,15 @@ const DOC_MODELOS = [
     nome: "Cartaz",
     desc: "Cartaz colado no poste ou no mural, com faixa no topo, foto e tirinhas de contato para destacar.",
     campos: [
-      ["topo", "Faixa do topo", "DESAPARECIDO"],
+      ["topo", "Faixa do topo", "PROCURA-SE"],
       ["contato", "Tirinhas de contato (opcional)", ""]
     ],
     img: true
   },
   {
     id: "email",
-    nome: "E-mail",
-    desc: "Tela de e-mail. O título vira o assunto.",
+    nome: "E-mail antigo",
+    desc: "E-mail de antes do Colapso, na tela de um notebook achado ou impresso. O título vira o assunto.",
     campos: [
       ["de", "De", ""],
       ["para", "Para", ""],
@@ -26252,9 +27120,9 @@ const DOC_MODELOS = [
   {
     id: "audio",
     nome: "Áudio",
-    desc: "Gravação para os jogadores ouvirem: recado na secretária eletrônica, áudio de celular, fita. Grave pelo microfone, suba um arquivo pequeno ou cole um link. O texto vira a transcrição.",
+    desc: "Gravação para os jogadores ouvirem: chamado no rádio de ondas curtas, fita cassete, gravador achado. Grave pelo microfone, suba um arquivo pequeno ou cole um link. O texto vira a transcrição.",
     campos: [
-      ["origem", "De onde vem", "Secretária eletrônica"],
+      ["origem", "De onde vem", "Rádio de ondas curtas"],
       ["hora", "Quando", ""]
     ],
     img: false
@@ -26276,12 +27144,18 @@ function docNome(d) {
 }
 const DOC_MOD = {};
 DOC_MODELOS.forEach(m => (DOC_MOD[m.id] = m));
+/* Cor de cada crença no Escrito de crença: a favor da Assimilação em verdes e roxos, contra em vermelhos e brancos. */
 const DOC_ELCOR = {
-  Sangue: "#d9531f",
-  Morte: "#9aa0a8",
-  Conhecimento: "#e0b84a",
-  Energia: "#b45cff",
-  Medo: "#e8f0ff"
+  "Adoradores do Novo Deus": "#5fe0b0",
+  Apocalitas: "#e0b84a",
+  Escolhidos: "#b45cff",
+  Transcendentalistas: "#7ad0ff",
+  "Homo Assimilatus": "#9ad06a",
+  Igualitários: "#c8c0a8",
+  Inconformados: "#9aa0a8",
+  Inquisidores: "#d9531f",
+  "Matadores de Monstros": "#ff4d3a",
+  Puristas: "#e8f0ff"
 };
 
 /* ---------- estilos de tarja ---------- */
@@ -26445,16 +27319,16 @@ function docHtml(d, { mestre = false } = {}) {
   const cls = `docp m-${M.id} i${d.idade || 0} ${d.queimado ? "burn" : ""}`;
   let body = "";
   if (M.id === "relatorio")
-    body = `<div class="d-head"><span>${v("org")}</span><span>${v("numero")}</span></div><h2>${tit || "Relatório de missão"}</h2>
+    body = `<div class="d-head"><span>${v("org")}</span><span>${v("numero")}</span></div><h2>${tit || "Relatório de expedição"}</h2>
     <table class="d-tab">${[
-      ["Responsável", "agente"],
-      ["Data", "data"],
-      ["Local", "local"]
+      ["Quem liderou", "agente"],
+      ["Quando", "data"],
+      ["Para onde", "local"]
     ]
       .filter(([, k]) => c[k])
       .map(([n, k]) => `<tr><th>${n}</th><td>${v(k)}</td></tr>`)
       .join("")}</table>
-    ${d.carimbo ? "" : `<div class="carimbo">CONFIDENCIAL</div>`}${img}<div class="d-txt">${txt}</div><div class="d-ass">_______________________<br>${v("agente") || "Responsável"}</div>`;
+    ${d.carimbo ? "" : `<div class="carimbo">SÓ PARA O CONSELHO</div>`}${img}<div class="d-txt">${txt}</div><div class="d-ass">_______________________<br>${v("agente") || "Quem liderou"}</div>`;
   else if (M.id === "carta")
     body = `<div class="d-data">${v("data")}</div>${tit ? `<div class="d-saud">${tit}</div>` : ""}<div class="d-txt">${txt}</div><div class="d-ass">${v("assinatura")}</div>`;
   else if (M.id === "jornal")
@@ -26463,21 +27337,21 @@ function docHtml(d, { mestre = false } = {}) {
   else if (M.id === "bilhete")
     body = `${tit ? `<div class="d-saud">${tit}</div>` : ""}<div class="d-txt">${txt}</div>`;
   else if (M.id === "policial")
-    body = `<div class="d-head"><span>${v("delegacia")}</span><span>${v("numero")}</span></div><h2>${tit || "Boletim de ocorrência"}</h2>
+    body = `<div class="d-head"><span>${v("delegacia")}</span><span>${v("numero")}</span></div><h2>${tit || "Registro da guarda"}</h2>
     <div class="d-grid">${img ? `<div class="d-foto">${img}</div>` : ""}<table class="d-tab">${[
-      ["Data/hora", "data"],
+      ["Quando", "data"],
       ["Envolvido", "envolvido"],
-      ["Natureza", "natureza"]
+      ["O que houve", "natureza"]
     ]
       .filter(([, k]) => c[k])
       .map(([n, k]) => `<tr><th>${n}</th><td>${v(k)}</td></tr>`)
       .join("")}</table></div>
-    <div class="d-lbl">Histórico</div><div class="d-txt">${txt}</div>`;
+    <div class="d-lbl">O que aconteceu</div><div class="d-txt">${txt}</div>`;
   else if (M.id === "laudo")
-    body = `<div class="d-head"><span>${v("hospital")}</span><span>${v("data")}</span></div><h2>${tit || "Laudo"}</h2>
+    body = `<div class="d-head"><span>${v("hospital")}</span><span>${v("data")}</span></div><h2>${tit || "Anotação da enfermaria"}</h2>
     <table class="d-tab">${[
       ["Paciente", "paciente"],
-      ["Médico(a)", "medico"]
+      ["Quem cuidou", "medico"]
     ]
       .filter(([, k]) => c[k])
       .map(([n, k]) => `<tr><th>${n}</th><td>${v(k)}</td></tr>`)
@@ -26487,7 +27361,7 @@ function docHtml(d, { mestre = false } = {}) {
     body = `<div class="d-data">${v("data")}</div>${tit ? `<div class="d-saud">${tit}</div>` : ""}<div class="d-txt">${txt}</div>`;
   else if (M.id === "celular") {
     const linhas = docLinhas(partes);
-    body = `<div class="ph-top"><span class="ph-av">${esc((c.contato || "?").charAt(0))}</span><b>${v("contato") || "Desconhecido"}</b><span class="ph-st">online</span></div>
+    body = `<div class="ph-top"><span class="ph-av">${esc((c.contato || "?").charAt(0))}</span><b>${v("contato") || "Desconhecido"}</b><span class="ph-st">sem sinal</span></div>
     <div class="ph-msgs">${linhas
       .map(l => {
         let resto = l;
@@ -26534,7 +27408,7 @@ function docHtml(d, { mestre = false } = {}) {
     ${d.audio ? `<audio controls preload="metadata" src="${esc(d.audio)}"></audio>` : `<div class="a-vazio">Grave, suba ou cole o link do áudio</div>`}</div>
     ${temTxt ? `<div class="a-trans"><span class="f-vl">Transcrição</span><div class="d-txt">${txt}</div></div>` : ""}`;
   } else if (M.id === "amaldicoado") {
-    const cor = DOC_ELCOR[c.elemento] || DOC_ELCOR.Sangue;
+    const cor = DOC_ELCOR[c.elemento] || DOC_ELCOR["Adoradores do Novo Deus"];
     body = `<div class="sig" style="--el:${cor}"></div>${tit ? `<h2 style="color:${cor}">${tit}</h2>` : ""}<div class="d-txt" style="--el:${cor}">${txt}</div><div class="sig b" style="--el:${cor}"></div>`;
   } else if (M.id === "foto") {
     const temTxt = partes.some(p => (p.t || "").trim());
@@ -26827,7 +27701,7 @@ async function docEditor(d0) {
      ${M.img || d.img ? `<div class="row"><button type="button" class="btn sm" id="deImg">${d.img ? (d.modelo === "foto" ? "Trocar a foto" : "Trocar imagem") : d.modelo === "foto" ? "Subir a foto" : "Pôr uma imagem"}</button>${d.img ? `<button type="button" class="btn sm ghost" id="deImgX">Tirar imagem</button>` : ""}</div>` : ""}
      <div class="sub" style="margin:0">Aparência</div>
      <div class="row" style="flex-wrap:nowrap"><label class="label" for="deI" style="white-space:nowrap;margin:0">Papel</label><select id="deI">${["Novo", "Usado", "Velho e manchado"].map((n, i) => `<option value="${i}" ${(+d.idade || 0) === i ? "selected" : ""}>${n}</option>`).join("")}</select></div>
-     <div class="row" style="flex-wrap:nowrap"><label class="label" for="deCb" style="white-space:nowrap;margin:0">Carimbo</label><input type="text" id="deCb" maxlength="30" placeholder="Ex.: CONFIDENCIAL, ARQUIVADO" value="${esc(d.carimbo || "")}"><select id="deCbC" aria-label="Cor do carimbo" style="width:auto">${Object.entries(
+     <div class="row" style="flex-wrap:nowrap"><label class="label" for="deCb" style="white-space:nowrap;margin:0">Carimbo</label><input type="text" id="deCb" maxlength="30" placeholder="Ex.: SÓ PARA O CONSELHO, QUARENTENA" value="${esc(d.carimbo || "")}"><select id="deCbC" aria-label="Cor do carimbo" style="width:auto">${Object.entries(
        CARIMBO_CORES
      )
        .map(
@@ -27176,7 +28050,7 @@ const AJUDA = {
       ],
       [
         "Criador de mapas",
-        `Comece de um mapa pronto (Refúgio fortificado, bunker, casa, rua, floresta, cemitério, escola, hospital, delegacia, mansão, motel…) ou em branco. Ferramentas: <b>Sala</b> (arraste um retângulo e já sai com piso e paredes), <b>Piso</b>, <b>Balde</b>, <b>Parede</b>, <b>Porta</b>, <b>Objetos</b> (tem busca), <b>Texto</b> e <b>Borracha</b>. Ctrl+Z desfaz; R gira; Delete apaga. No fim, <b>Usar como cena</b>. Em Cenas, <b>Copiar p/ outra mesa</b> leva a cena ou o mapa para outra mesa sua.`
+        `Comece de um mapa pronto (Refúgio na fazenda, Feira de escambo, Estrada abandonada, Refúgio no bunker, mercado saqueado, hospital abandonado, Zona assimilada…) ou em branco. Os lugares de antes já vêm como estão hoje: sem energia, com carros enferrujados e o mato tomando tudo. Na paleta, a categoria <b>Pós-Colapso</b> tem barricadas, torres de vigia, hortas, bancas de escambo, rádio, coletores de chuva e flora assimilada. Ferramentas: <b>Sala</b> (arraste um retângulo e já sai com piso e paredes), <b>Piso</b>, <b>Balde</b>, <b>Parede</b>, <b>Porta</b>, <b>Objetos</b> (tem busca), <b>Texto</b> e <b>Borracha</b>. Ctrl+Z desfaz; R gira; Delete apaga. No fim, <b>Usar como cena</b>. Em Cenas, <b>Copiar p/ outra mesa</b> leva a cena ou o mapa para outra mesa sua.`
       ],
       [
         "Portas que abrem e fecham",
@@ -27204,7 +28078,7 @@ const AJUDA = {
       ],
       [
         "Documentos",
-        `Em ${AJ_I("Documentos")} → <b>Criar documento</b>. Escolha o modelo (relatório, carta, jornal, B.O., laudo, diário, celular…). Escreva entre [[ e ]] o que deve chegar tarjado. Guarde na biblioteca e toque em <b>Entregar</b> na hora certa (para um jogador ou para todos); depois, <b>Revelar trechos</b>. O modelo <b>Foto</b> vira uma foto com legenda; <b>Cartaz</b>, <b>E-mail</b> e <b>Áudio</b> (grave pelo microfone; o texto vira a transcrição) também existem. Ao lado de <b>Tarjar trecho</b>, escolha o estilo da tarja: tarja preta, rabisco, mancha de sangue, pedaço rasgado, queimado, mensagem apagada, chiado... cada modelo mostra só os que fazem sentido nele. Em <b>Aparência</b>, ponha um <b>carimbo</b> (texto e cor), e o botão <b>Caneta</b> escreve anotações à mão em vermelho (entre (( e ))). <b>Pôr no mapa</b> joga o papel na cena, meio torto, por cima dos outros; arraste para mover e, passando o mouse, use ↺ ↻ para girar e − + para mudar o tamanho; e <b>Mural</b> prega no Mural de pistas do grupo.`
+        `Em ${AJ_I("Documentos")} → <b>Criar documento</b>. Escolha o modelo (relatório de expedição, carta, diário de campo, registro da guarda, anotação da enfermaria, escrito de crença, jornal ou celular de antes do Colapso…). Escreva entre [[ e ]] o que deve chegar tarjado. Guarde na biblioteca e toque em <b>Entregar</b> na hora certa (para um jogador ou para todos); depois, <b>Revelar trechos</b>. O modelo <b>Foto</b> vira uma foto com legenda; <b>Cartaz</b>, <b>E-mail</b> e <b>Áudio</b> (grave pelo microfone; o texto vira a transcrição) também existem. Ao lado de <b>Tarjar trecho</b>, escolha o estilo da tarja: tarja preta, rabisco, mancha de sangue, pedaço rasgado, queimado, mensagem apagada, chiado... cada modelo mostra só os que fazem sentido nele. Em <b>Aparência</b>, ponha um <b>carimbo</b> (texto e cor), e o botão <b>Caneta</b> escreve anotações à mão em vermelho (entre (( e ))). <b>Pôr no mapa</b> joga o papel na cena, meio torto, por cima dos outros; arraste para mover e, passando o mouse, use ↺ ↻ para girar e − + para mudar o tamanho; e <b>Mural</b> prega no Mural de pistas do grupo.`
       ],
       [
         "Trilha sonora",
@@ -30551,7 +31425,7 @@ function capasNoLobby() {
 /* Versão do site e aviso de versão nova. */
 // prettier-ignore
 // (sem espaços de propósito: versões antigas do site procuram exatamente este formato)
-const VERSAO_SITE="25/11 20h5010";
+const VERSAO_SITE="30/11 14h1905";
 /* Avisa quando sai uma versão nova do site (o navegador às vezes guarda a antiga) */
 (() => {
   let avisou = false;

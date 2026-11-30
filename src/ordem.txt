@@ -65,7 +65,9 @@ js/jogo/combate-no-mapa.js
 js/jogo/trilha-sonora.js
 js/mapa/arte.js
 js/mapa/objetos.js
+js/mapa/objetos-colapso.js
 js/mapa/editor.js
+js/mapa/modelos-colapso.js
 js/mapa/modelos.js
 js/documentos/documentos.js
 js/mesa/ajuda.js

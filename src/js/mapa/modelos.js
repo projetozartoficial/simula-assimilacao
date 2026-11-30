@@ -2093,74 +2093,119 @@ function mbOutroLado() {
   return M;
 }
 
+/* Os mapas "de antes" passam por mbRuina (mapa/modelos-colapso.js): anos depois do Colapso,
+   sem energia, com sucata e mato tomando tudo. */
 const MA_MODELOS = [
   { nome: "Em branco", desc: "Comece do zero, no tamanho que quiser.", vazio: true },
+  {
+    nome: "Refúgio na fazenda",
+    desc: "Paliçada com portão e quatro torres de vigia: casa comunal com rádio, enfermaria, dormitório, oficina com gerador, hortas, galinheiro, poço e coletores de chuva.",
+    fn: mbRefugioFazenda
+  },
   {
     nome: "Refúgio fortificado",
     desc: "Biblioteca com uma escada escondida até o Refúgio: laboratório, reunião, escritório, estufa, refeitório, bar, enfermaria, dormitórios, arsenal, quarentena e treino.",
     fn: mbBase
   },
   {
-    nome: "Refúgio 2 (bunker)",
+    nome: "Refúgio no bunker",
     desc: "Galpão de cargas num aeroporto com elevador para um bunker enorme: comando, reunião, arsenal, laboratório, enfermaria, estufa, quarentena, interrogatório, treino e alojamento.",
     fn: mbBunker
   },
-  { nome: "Casa abandonada", desc: "Casa de madeira com janelas quebradas, à noite.", fn: mbCasa },
-  { nome: "Rua à noite", desc: "Rua com prédios, carros, viatura e uma praça.", fn: mbRua },
-  { nome: "Floresta", desc: "Mata fechada com trilha, acampamento e lago.", fn: mbFloresta },
-  { nome: "Galpão", desc: "Galpão industrial com contêineres e um escritório.", fn: mbGalpao },
-  { nome: "Esgoto", desc: "Túnel com canal de água, pontes de grade e algo vivendo lá.", fn: mbEsgoto },
+  {
+    nome: "Feira de escambo",
+    desc: "Praça de terra entre ruínas, com bancas de troca, carroças, tambores com fogo, mural de recados e a entrada vigiada.",
+    fn: mbFeira
+  },
+  {
+    nome: "Estrada abandonada",
+    desc: "Rodovia rachada tomada pelo mato, carros enferrujados, um ônibus atravessado, o posto saqueado e uma barricada de saqueadores.",
+    fn: mbEstrada
+  },
+  {
+    nome: "Casa abandonada",
+    desc: "Casa de madeira com janelas quebradas, à noite.",
+    fn: () => mbRuina(mbCasa())
+  },
+  {
+    nome: "Rua em ruínas",
+    desc: "Rua de prédios com carros enferrujados, ponto de ônibus e a praça tomada pelo mato.",
+    fn: () => mbRuina(mbRua())
+  },
+  {
+    nome: "Floresta",
+    desc: "Mata fechada com trilha, acampamento e lago.",
+    fn: () => mbRuina(mbFloresta(), { mato: 0.4 })
+  },
+  {
+    nome: "Galpão saqueado",
+    desc: "Galpão industrial com contêineres e um escritório.",
+    fn: () => mbRuina(mbGalpao())
+  },
+  {
+    nome: "Esgoto",
+    desc: "Túnel com canal de água, pontes de grade e algo vivendo lá.",
+    fn: () => mbRuina(mbEsgoto(), { mato: 0.5 })
+  },
   {
     nome: "Cemitério à noite",
     desc: "Cemitério cercado com quadras de túmulos, cruzes, mausoléu e a casa do coveiro.",
-    fn: mbCemiterio
+    fn: () => mbRuina(mbCemiterio())
   },
   {
-    nome: "Paróquia",
-    desc: "Igreja com bancos, altar e vitrais, sacristia e o salão do grupo de luto.",
-    fn: mbIgreja
+    nome: "Templo (antiga paróquia)",
+    desc: "Igreja com bancos, altar e vitrais, sacristia e salão: bom lugar para um culto que vê a Assimilação como bênção.",
+    fn: () => mbRuina(mbIgreja(), { mato: 0.6 })
   },
   {
-    nome: "Mercado",
-    desc: "Mercado de bairro com gôndolas, caixas, freezers, depósito e estacionamento.",
-    fn: mbMercado
+    nome: "Mercado saqueado",
+    desc: "Mercado de bairro com gôndolas vazias, caixas, freezers, depósito e estacionamento.",
+    fn: () => mbRuina(mbMercado())
   },
   {
-    nome: "Estação de metrô",
-    desc: "Duas plataformas, trilhos, vagões parados, catracas e bilheteria.",
-    fn: mbMetro
+    nome: "Estação de metrô abandonada",
+    desc: "Duas plataformas, trilhos, vagões parados, catracas e bilheteria, no escuro.",
+    fn: () => mbRuina(mbMetro(), { mato: 0.5 })
   },
   {
-    nome: "Escola",
+    nome: "Escola abandonada",
     desc: "Três salas de aula, corredor com armários, secretaria, banheiros, biblioteca e pátio.",
-    fn: mbEscola
+    fn: () => mbRuina(mbEscola())
   },
-  { nome: "Fazenda", desc: "Casa de fazenda, celeiro com trator, curral, plantação e poço.", fn: mbFazenda },
-  { nome: "Porto", desc: "Cais, píer, barcos, galpão de pesca e uma praia ao lado.", fn: mbPorto },
+  {
+    nome: "Fazenda abandonada",
+    desc: "Casa de fazenda, celeiro com trator, curral, plantação e poço.",
+    fn: () => mbRuina(mbFazenda())
+  },
+  {
+    nome: "Porto",
+    desc: "Cais, píer, barcos, galpão de pesca e uma praia ao lado.",
+    fn: () => mbRuina(mbPorto())
+  },
   {
     nome: "Prédio de apartamentos",
-    desc: "Um andar com hall, escadas, elevadores e oito apartamentos (um arrombado).",
-    fn: mbPredio
+    desc: "Um andar com hall, escadas, elevadores parados e oito apartamentos (um arrombado).",
+    fn: () => mbRuina(mbPredio())
   },
   {
-    nome: "Hospital",
-    desc: "Recepção, quartos, centro cirúrgico, UTI, necrotério, farmácia, depósito e capela.",
-    fn: mbHospital
+    nome: "Hospital abandonado",
+    desc: "Recepção, quartos, centro cirúrgico, UTI, necrotério, farmácia, depósito e capela: remédios valem ouro.",
+    fn: () => mbRuina(mbHospital())
   },
   {
-    nome: "Delegacia",
+    nome: "Delegacia abandonada",
     desc: "Recepção, celas, interrogatório, sala de investigação, gabinete, copa, e evidências e arsenal trancados.",
-    fn: mbDelegacia
+    fn: () => mbRuina(mbDelegacia())
   },
   {
     nome: "Mansão antiga",
     desc: "Hall com escadaria, salão, jantar, cozinha, biblioteca, quartos (um trancado), porão trancado e jardim.",
-    fn: mbMansao
+    fn: () => mbRuina(mbMansao())
   },
   {
     nome: "Motel de estrada",
-    desc: "Letreiro neon, recepção, oito quartos (um revirado, um com a cena do crime, um trancado), lavanderia e piscina vazia.",
-    fn: mbMotel
+    desc: "Letreiro apagado, recepção, oito quartos (um revirado, um com marcas de luta, um trancado), lavanderia e piscina vazia.",
+    fn: () => mbRuina(mbMotel())
   },
   {
     nome: "Zona assimilada",

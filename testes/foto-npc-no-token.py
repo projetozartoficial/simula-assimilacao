@@ -12,7 +12,7 @@ async def main():
     A=await pg("Mestre");await A.reload();await A.wait_for_timeout(500)
     await A.fill("#nmMesa","Mv");await A.check("#csMesa");await A.click("#fNova button.primary");await A.wait_for_timeout(900);code=(await A.evaluate("location.hash"))[1:]
     await A.evaluate("openTool('cenas')");await A.wait_for_timeout(300);await A.click("#btnCriarMapa2");await A.wait_for_timeout(800)
-    await A.click("[data-mod='1']");await A.wait_for_timeout(2500);await A.click("#meCena");await A.wait_for_timeout(3500);await A.click("#meClose");await A.wait_for_timeout(500)
+    await A.click("[data-mod='2']");await A.wait_for_timeout(2500);await A.click("#meCena");await A.wait_for_timeout(3500);await A.click("#meClose");await A.wait_for_timeout(500)
     sid=await A.evaluate("S.cenas[0].id");await A.evaluate(f"exibir('{sid}')");await A.wait_for_timeout(800);await A.evaluate(f"viewScene('{sid}')");await A.wait_for_timeout(1000)
     B=await pg("Ana");await B.goto(U+"#"+code);await B.wait_for_timeout(2500);ub=await B.evaluate("S.uid")
     await A.evaluate(f"(async()=>{{const a=await S.db.add(P()+'/tokens',{{nome:'Criatura',dono:S.uid,forma:'redondo',cor:'#c33'}});const b=await S.db.add(P()+'/tokens',{{nome:'Agente Ana',dono:'{ub}',forma:'redondo',cor:'#3c3'}});S.tokens.push({{id:a,nome:'Criatura',dono:S.uid}},{{id:b,nome:'Agente Ana',dono:'{ub}'}});porEmCena(a,{{x:1200,y:900}});porEmCena(b,{{x:1500,y:900}});window._ids=[a,b]}})()")

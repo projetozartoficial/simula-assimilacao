@@ -12,7 +12,7 @@ async def main():
     A=await pg("Mestre");await A.reload();await A.wait_for_timeout(500)
     await A.fill("#nmMesa","Tranca");await A.check("#csMesa");await A.click("#fNova button.primary");await A.wait_for_timeout(900);code=(await A.evaluate("location.hash"))[1:]
     await A.evaluate("openTool('cenas')");await A.wait_for_timeout(300);await A.click("#btnCriarMapa2");await A.wait_for_timeout(700)
-    await A.click("[data-mod='17']");await A.wait_for_timeout(2500);await A.click("#meCena");await A.wait_for_timeout(4000);await A.click("#meClose");await A.wait_for_timeout(600)
+    await A.click("[data-mod='20']");await A.wait_for_timeout(2500);await A.click("#meCena");await A.wait_for_timeout(4000);await A.click("#meClose");await A.wait_for_timeout(600)
     sid=await A.evaluate("S.cenas[0].id");await A.evaluate(f"exibir('{sid}')");await A.evaluate(f"viewScene('{sid}')");await A.wait_for_timeout(1500)
     await A.evaluate("openTool(null)")
     tr=await A.evaluate("curScene().portas.map((p,i)=>p.trancada?i:-1).filter(i=>i>=0)");print("trancadas:",tr)

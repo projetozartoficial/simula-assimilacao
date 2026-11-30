@@ -226,8 +226,10 @@ A ordem dos `.css` importa: quando duas regras empatam, vale a que vem depois.
 | `tabuleiro.js` | Tabuleiro: zoom, névoa, desenhos, régua, ferramentas do mapa e desenho da cena |
 | `arte.js` | Criador de mapas: pisos, paredes, portas e acabamento desenhados por código |
 | `objetos.js` | Criador de mapas: todos os objetos (móveis, carros, árvores...) |
+| `objetos-colapso.js` | Objetos da categoria Pós-Colapso: barricada, sacos de areia, torre de vigia, horta, galinheiro, coletor de chuva, carro enferrujado, placa solar, rádio, carroça, banca de escambo, varal, armadilha, totem, tambor com fogo, bomba de combustível, mato e flora assimilada |
 | `editor.js` | Criador de mapas: o editor (ferramentas, desfazer, virar cena) |
-| `modelos.js` | Criador de mapas: mapas prontos |
+| `modelos-colapso.js` | `mbRuina` (o mapa "de antes" anos depois do Colapso: sem luz elétrica, carros enferrujados, mato) e os mapas Refúgio na fazenda, Feira de escambo e Estrada abandonada |
+| `modelos.js` | Criador de mapas: mapas prontos (a lista `MA_MODELOS`) |
 | `locais.js` | Locais escondidos do mapa (salas pretas até o mestre revelar) |
 | `tokens-extras.js` | Tokens: não redesenhar durante o arrasto e foto de NPC no token |
 | `portas.js` | Portas que abrem, portas trancadas e passagens entre cenas |

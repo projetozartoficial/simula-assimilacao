@@ -12,7 +12,7 @@ async def main():
     await A.goto(U+"#teste");await A.wait_for_timeout(800)
     await A.fill("#nmMesa","Origem");await A.check("#csMesa");await A.click("#fNova button.primary");await A.wait_for_timeout(900)
     await A.evaluate("openTool('cenas')");await A.wait_for_timeout(300);await A.click("#btnCriarMapa2");await A.wait_for_timeout(800)
-    await A.click("[data-mod='1']");await A.wait_for_timeout(2500);await A.click("#meCena");await A.wait_for_timeout(3500);await A.click("#meClose");await A.wait_for_timeout(800)
+    await A.click("[data-mod='2']");await A.wait_for_timeout(2500);await A.click("#meCena");await A.wait_for_timeout(3500);await A.click("#meClose");await A.wait_for_timeout(800)
     print("minhas mesas mestre:",await A.evaluate("mesasOndeSouMestre().map(m=>m.id)"),dest)
     await A.evaluate("openTool('cenas')");await A.wait_for_timeout(400)
     await A.click("[data-scopy]");await A.wait_for_timeout(300);await A.select_option("#cpM",dest);await A.click("#mForm button.primary");await A.wait_for_timeout(2500)

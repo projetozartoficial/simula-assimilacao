@@ -11,7 +11,7 @@ async def main():
     await A.fill("#nmMesa","Base");await A.check("#csMesa");await A.click("#fNova button.primary");await A.wait_for_timeout(900)
     code=(await A.evaluate("location.hash"))[6:]
     await A.evaluate("openTool('cenas')");await A.wait_for_timeout(300);await A.click("#btnCriarMapa2");await A.wait_for_timeout(800)
-    await A.click("[data-mod='1']");await A.wait_for_timeout(2500)
+    await A.click("[data-mod='2']");await A.wait_for_timeout(2500)
     await A.keyboard.press("x");await A.wait_for_timeout(300)
     print("ferramenta:",await A.evaluate("ME.tool"),"| dica:",(await A.inner_text("#meHint"))[:60])
     await A.click("#ocTodas");await A.wait_for_timeout(400)

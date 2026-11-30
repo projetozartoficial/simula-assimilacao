@@ -11,7 +11,7 @@ async def main():
       x=await ctx.new_page();x.on("pageerror",lambda e:errs.append(nome+str(e)));await x.goto(U+"#teste");await x.evaluate(f"localStorage.setItem('sa_nome',JSON.stringify('{nome}'))");await x.wait_for_timeout(300);return x
     A=await pg("Mestre");await A.reload();await A.wait_for_timeout(500)
     await A.fill("#nmMesa","Andares");await A.check("#csMesa");await A.click("#fNova button.primary");await A.wait_for_timeout(900);code=(await A.evaluate("location.hash"))[1:]
-    for mod in ['3','6']:
+    for mod in ['6','9']:
       await A.evaluate("openTool('cenas')");await A.wait_for_timeout(300);await A.click("#btnCriarMapa2");await A.wait_for_timeout(700)
       await A.click(f"[data-mod='{mod}']");await A.wait_for_timeout(2000);await A.click("#meCena");await A.wait_for_timeout(4000);await A.click("#meClose");await A.wait_for_timeout(600)
     s1,s2=await A.evaluate("S.cenas.map(c=>c.id)")

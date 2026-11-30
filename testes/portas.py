@@ -12,7 +12,7 @@ async def main():
     A=await pg("Mestre");await A.reload();await A.wait_for_timeout(500)
     await A.fill("#nmMesa","Portas");await A.check("#csMesa");await A.click("#fNova button.primary");await A.wait_for_timeout(900);code=(await A.evaluate("location.hash"))[1:]
     await A.evaluate("openTool('cenas')");await A.wait_for_timeout(300);await A.click("#btnCriarMapa2");await A.wait_for_timeout(700)
-    await A.click("[data-mod='1']");await A.wait_for_timeout(2500)
+    await A.click("[data-mod='2']");await A.wait_for_timeout(2500)
     await A.evaluate("ocTodasComNome()");await A.wait_for_timeout(300)
     print("locais no mapa:",await A.evaluate("(ME.M.ocultos||[]).length"))
     await A.click("#meCena");await A.wait_for_timeout(5000);await A.click("#meClose");await A.wait_for_timeout(600)

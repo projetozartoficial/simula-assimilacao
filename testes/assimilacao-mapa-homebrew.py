@@ -20,7 +20,7 @@ async def main():
             await pg.click('#rail [data-tool="cenas"]');await pg.wait_for_timeout(300)
             await pg.click('#btnCriarMapa2');await pg.wait_for_timeout(1200)
             await pg.screenshot(path=OUT+'02-modelos.png')
-            await pg.click('[data-mod="1"]');await pg.wait_for_timeout(1500)
+            await pg.click('[data-mod="2"]');await pg.wait_for_timeout(1500)
             await pg.screenshot(path=OUT+'03-editor.png')
             btn=pg.locator('button:has-text("Usar como cena")').first
             await btn.click();await pg.wait_for_timeout(800)
